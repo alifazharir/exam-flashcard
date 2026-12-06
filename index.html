@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f4e9">
+<title>Exam Flashcard</title>
+<link rel="stylesheet" href="frontend/style.css">
+<link rel="stylesheet" href="frontend/tryout.css">
+<script src="frontend/image-tools.js" defer></script>
+<script src="frontend/app.js" defer></script>
+<script src="frontend/tryout.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="cards" viewBox="0 0 24 24"><path d="m4 7 1-3 14 3M3 11l1-3 15 2"/><rect x="3" y="12" width="18" height="10" rx="2" transform="rotate(-4 12 16)"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="fold" viewBox="0 0 24 24"><path d="M3 8V5h7l2 3h9v12H3Z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 6V3m-3 0h6m3 5 2-2m-8 8 3-4"/></symbol>
+</defs></svg>
+<header><div class="shell top"><a class="brand" href="#beranda"><span class="brand-icon"><svg><use href="#cards"/></svg></span>Exam Flashcard<span class="brand-dot">.</span></a>
+<nav aria-label="Navigasi utama"><a href="#beranda" id="navHome">Beranda</a><a href="#koleksi" id="navLibrary">Koleksi soal</a></nav>
+<span class="local"><i></i><span id="mode">Mode lokal</span></span></div></header>
+<main class="shell">
+<p id="pageStatus" role="status" hidden></p>
+<div id="home">
+<section class="hero" id="beranda">
+<div class="intro"><div class="eyebrow"><span></span> RUANG BELAJAR</div>
+<h1>Latihan hari ini,<br><em>siap ujian.</em></h1>
+<p>Unggah PDF soal dan kuncimu. Pelajari tiap kartu, atau uji kemampuanmu dengan tryout dan lihat hasilnya.</p>
+<div class="actions"><button class="primary" id="uploadMain"><svg><use href="#upload"/></svg>Unggah soal</button>
+<button class="text-button" id="trySample">Coba latihan contoh</button></div></div>
+<div class="hero-picture"><img src="frontend/study.webp" alt="Setumpuk flashcard bersampul hijau dengan kartu bergaris dan pensil di atas meja belajar."></div>
+</section>
+<div class="metrics" aria-label="Ringkasan belajar">
+<div><span class="metric-icon"><svg><use href="#fold"/></svg></span><span><b id="nDecks">0</b><small>Paket diunggah</small></span></div>
+<div><span class="metric-icon"><svg><use href="#cards"/></svg></span><span><b id="nCards">0</b><small>Soal diunggah</small></span></div>
+<div><span class="metric-icon"><svg><use href="#check"/></svg></span><span><b id="nSeen">0</b><small>Soal dipelajari</small></span></div>
+</div>
+<section class="library" id="koleksi"><div class="section-heading"><div><div class="eyebrow"><span></span> PERPUSTAKAAN</div><h2>Koleksi soal<span class="brand-dot">.</span></h2></div>
+<label class="filter">Tampilkan <select id="filter"><option value="all">Semua paket</option><option value="upload">Unggahan saya</option><option value="sample">Contoh</option></select></label></div>
+<div id="loadStatus" role="status"></div><div id="deckList" class="decks"></div></section>
+</div>
+<section id="modeChoice" class="practice-page" hidden aria-labelledby="modeTitle">
+  <a class="back" href="#koleksi">‹ &nbsp; Kembali ke koleksi</a>
+  <div class="practice-heading"><div class="eyebrow"><span></span> PAKET SOAL</div>
+    <h1 id="modeTitle"></h1><p id="modeMeta"></p>
+  </div>
+  <h2 class="section-title">Pilih mode latihan</h2>
+  <div class="mode-grid">
+    <a class="mode-card" id="chooseFlashcard"><span class="mode-icon"><svg aria-hidden="true"><use href="#cards"/></svg></span>
+      <h3>Flashcard</h3><p>Buka kunci satu per satu dan pelajari soal sesuai ritmemu.</p><strong id="flashcardAction">Mulai flashcard</strong></a>
+    <a class="mode-card exam-choice" id="chooseTryout"><span class="mode-icon"><svg aria-hidden="true"><use href="#watch"/></svg></span>
+      <h3>Tryout</h3><p id="tryoutDescription">Pilih jawaban A–E. Lihat nilai dan review jawaban setelah selesai.</p><strong id="tryoutAction">Atur tryout</strong></a>
+  </div>
+  <section id="historySection" hidden><h2 class="section-title">Riwayat tryout</h2><ul id="examHistory" class="exam-history"></ul></section>
+</section>
+<section id="tryoutSetup" class="practice-page" hidden aria-labelledby="setupTitle">
+  <a class="back" id="setupBack">‹ &nbsp; Kembali ke pilihan mode</a>
+  <div class="practice-heading"><div class="eyebrow"><span></span> TRYOUT</div><h1 id="setupTitle">Pengaturan tryout</h1><p id="setupDeck"></p></div>
+  <form class="settings-card" id="setupForm">
+    <p id="gradingHint" class="grading-hint" hidden></p>
+    <label for="templateSelect">Template ujian</label>
+    <select id="templateSelect"><option value="">Atur sendiri</option></select>
+    <div class="duration-head"><label for="examMinutes">Durasi ujian</label><label class="toggle"><input id="noTimer" type="checkbox"> Tanpa timer</label></div>
+    <div id="minutesField" class="minutes-field"><input id="examMinutes" type="number" inputmode="numeric" min="1" max="1440" step="1" required value="60"><span>menit</span><small id="durationHint"></small></div>
+    <p class="field-hint" id="timerHint">Saat waktu habis, jawaban yang tersimpan otomatis dinilai.</p>
+    <details class="template-editor" id="templateEditor"><summary>Simpan pengaturan sebagai template</summary>
+      <label for="templateName">Nama template</label><input type="text" maxlength="80" id="templateName" placeholder="Mis. Ujian PAI" autocomplete="off">
+      <button type="button" id="saveTemplate">Simpan template</button>
+    </details>
+    <p id="setupStatus" class="feedback" role="status"></p><button class="primary" id="startExam" type="submit">Mulai tryout</button>
+  </form>
+</section>
+<section id="examView" class="practice-page" hidden aria-labelledby="examTitle">
+  <a class="back" id="examBack">‹ &nbsp; Kembali ke paket</a>
+  <div class="practice-heading"><div class="eyebrow"><span></span> TRYOUT</div><h1 id="examTitle"></h1></div>
+  <div class="exam-bar"><strong id="examCounter"></strong><span class="timer-pill"><svg aria-hidden="true"><use href="#watch"/></svg><span id="clockLabel">Sisa waktu</span><b id="examClock" role="timer"></b></span></div>
+  <div class="exam-layout"><section class="exam-question" aria-label="Lembar soal">
+    <div class="exam-tools"><span id="examPage"></span><button type="button" id="zoomExam">Perbesar soal</button></div>
+    <div class="paper exam-paper"><img id="examImg" alt="Gambar soal"></div>
+    <fieldset id="answerChoices"><legend>Pilih jawabanmu</legend><div id="answerLetters" class="answer-letters"></div></fieldset>
+    <div class="answer-tools"><span id="examSync" role="status"></span><button class="inline-button" id="clearChoice">Kosongkan jawaban</button><button id="retryExam" hidden>Coba lagi</button></div>
+    <div class="exam-steps"><button id="examPrev">Sebelumnya</button><button class="primary" id="examNext">Berikutnya</button></div>
+  </section>
+  <aside class="exam-side"><div class="eyebrow">LEMBAR JAWABAN</div><h2 id="answeredCount"></h2><progress id="answeredBar" aria-label="Soal terjawab"></progress>
+    <details class="question-map"><summary>Pilih nomor soal</summary><div id="examNumbers" class="number-grid"></div></details>
+    <button id="finishExam">Akhiri tryout</button>
+  </aside></div>
+</section>
+<section id="resultView" class="practice-page" hidden aria-labelledby="resultTitle">
+  <a class="back" id="resultBack">‹ &nbsp; Kembali ke paket</a>
+  <div class="practice-heading"><div class="eyebrow"><span></span> HASIL TRYOUT</div><h1 id="resultTitle"></h1><p id="resultMeta"></p></div>
+  <div class="result-card">
+    <div class="score-panel"><span>Nilai akhir</span><strong id="finalScore"></strong><small>skala 0–100</small></div>
+    <div class="score-detail"><h2 id="resultHeading">Tryout selesai</h2><p id="resultSummary"></p>
+      <dl class="score-breakdown"><div><dt>Benar</dt><dd id="correctCount"></dd></div><div><dt>Salah</dt><dd id="wrongCount"></dd></div><div><dt>Kosong</dt><dd id="blankCount"></dd></div></dl>
+      <p class="field-hint" id="excludedNotice" hidden></p><a class="primary" id="startReview">Review dengan flashcard</a>
+    </div>
+  </div>
+</section>
+<section id="study" hidden>
+<button class="back" id="back">‹ &nbsp; Kembali ke koleksi</button>
+<div class="study-heading"><div><div class="eyebrow"><span></span><span class="study-label" id="studyType">SESI FLASHCARD</span></div><h1 id="setTitle"></h1></div><span id="sync" role="status"></span></div>
+<div class="study-grid"><section class="viewer" id="viewerPanel" aria-label="Kartu soal"><div class="viewer-top"><strong id="counter"></strong><span class="clock" id="timerValue" role="timer"></span></div>
+<div class="viewer-inner"><div class="tools"><span id="pageLabel"></span><button id="zoomStudy">Perbesar soal</button><button id="copyBtn">Salin soal</button><button id="fullscreenBtn">Layar penuh</button></div>
+<div class="paper"><img id="questionImg" alt="Gambar soal"></div>
+<div id="answerBox" hidden aria-live="polite"><span>Kunci jawaban : <strong id="answerLetter"></strong></span></div>
+<p id="reviewAnswer" class="review-answer" hidden></p>
+<div class="feedback" role="status" id="copyStatus"></div><button id="downloadBtn" hidden>Unduh gambar soal</button></div>
+<div class="viewer-bottom"><div class="step"><button id="prevBtn" aria-label="Soal sebelumnya">‹</button><button id="nextBtn" aria-label="Soal berikutnya">›</button></div><button class="primary" id="revealBtn">Lihat jawaban</button></div></section>
+<aside><div class="eyebrow">PROGRES LATIHAN</div><h2 id="seenLabel"></h2><progress id="progress" aria-label="Kartu dipelajari"></progress><p id="matched"></p><div id="flashcardControls"><label class="toggle"><input type="checkbox" id="shuffle">Acak urutan soal</label><button id="editKeys">Periksa kunci</button><button id="export">Unduh paket JSON</button><button id="restart">Ulang dari awal</button></div><small>Spasi untuk membuka kunci atau lanjut. Gunakan tombol panah untuk berpindah soal.</small></aside>
+</div></section>
+<footer><span>Exam Flashcard.</span><small>Ruang belajar lokal</small></footer>
+</main>
+<dialog id="importDialog"><div class="dialog-top"><h2>Unggah soal</h2><button class="close" data-close aria-label="Tutup">×</button></div>
+<div class="switch"><button id="pdfTab" aria-pressed="true">Pasangan PDF</button><button id="jsonTab" aria-pressed="false">Paket JSON</button></div>
+<form id="importForm"><div id="pdfFields"><p>Pilih dua PDF dengan teks yang bisa diseleksi. Kunci A–E dicocokkan berdasarkan nomor soal.</p>
+<label>PDF soal<input type="file" id="soal" accept=".pdf,application/pdf" required></label>
+<label>PDF kunci jawaban<input type="file" id="kunci" accept=".pdf,application/pdf" required></label></div>
+<div id="jsonFields" hidden><p>Buka paket yang pernah diekspor dari Exam Flashcard atau PAI Flashcard.</p><label>Paket latihan<input id="package" type="file" accept=".json,application/json"></label></div>
+<small>Maksimum 35 MB per unggahan.</small><p id="importStatus" role="status"></p><button id="submitImport" class="primary">Simpan dan pilih mode</button></form></dialog>
+<dialog id="keysDialog"><div class="dialog-top"><h2>Periksa kunci</h2><button class="close" data-close aria-label="Tutup">×</button></div><div class="table-wrap"><table><thead><tr><th>Soal</th><th>Halaman</th><th>Kunci</th></tr></thead><tbody id="keyRows"></tbody></table></div><button class="primary" id="saveKeys">Simpan kunci</button></dialog>
+<dialog id="restartDialog"><div class="dialog-top"><h2>Ulang dari awal?</h2><button class="close" data-close aria-label="Tutup">×</button></div><p>Progres paket ini akan kembali ke nol. Soal dan perbaikan kuncimu tetap tersimpan.</p><div class="actions"><button data-close>Batal</button><button class="primary" id="confirmRestart">Ulang latihan</button></div></dialog>
+<dialog id="finishDialog" aria-labelledby="finishTitle"><div class="dialog-top"><h2 id="finishTitle">Akhiri tryout?</h2><button class="close" data-close aria-label="Tutup">×</button></div><p id="finishText"></p><div class="actions"><button data-close>Lanjut mengerjakan</button><button class="primary" id="confirmFinish">Kumpulkan jawaban</button></div></dialog>
+<dialog id="zoomDialog" aria-labelledby="zoomTitle"><div class="dialog-top"><h2 id="zoomTitle">Gambar soal</h2><button class="close" data-close aria-label="Tutup gambar">×</button></div><div class="zoom-paper" tabindex="0" aria-label="Geser untuk membaca gambar"><img id="zoomImage" alt=""></div></dialog>
+</body></html>
