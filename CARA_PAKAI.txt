@@ -1,0 +1,89 @@
+Exam Flashcard
+
+Menjalankan web lokal
+1. Gunakan Python 3.10 atau lebih baru. Pada Windows, klik dua kali mulai.bat.
+   Pada macOS atau Linux, jalankan sh mulai.sh dari folder proyek.
+2. Browser membuka http://127.0.0.1:8765. Instalasi awal PyMuPDF memerlukan
+   internet bila modul belum tersedia. Latihan selanjutnya berjalan lokal.
+3. Untuk berhenti, tekan Ctrl+C di terminal server. Jalankan peluncur yang
+   sama untuk kembali. Jika port sibuk, periksa terminal yang sudah terbuka
+   atau jalankan python server.py --port 8766.
+
+Membuka web dari Android
+1. Hubungkan komputer dan ponsel ke jaringan Wi-Fi lokal yang sama.
+2. Di Windows, klik dua kali mulai-android.bat pada komputer. Pada macOS
+   atau Linux gunakan sh mulai.sh --lan. Biarkan terminal tetap berjalan.
+3. Ketik alamat http:// yang tercetak di terminal pada browser Android.
+   Alamat 127.0.0.1 pada ponsel merujuk ke ponsel itu sendiri.
+4. Jika ada beberapa adaptor jaringan, jalankan misalnya
+   python server.py --lan 192.168.1.10 dengan IP Wi-Fi komputer sendiri.
+   Gunakan jaringan tepercaya yang mengizinkan perangkat saling terhubung.
+   Bila Windows menanyakan akses jaringan, pilih jaringan privat rumah.
+5. Ponsel memiliki koleksi sendiri sesuai profil browser. Untuk memakai paket
+   dari PC, unduh paket JSON di mode Flashcard dan impor paketnya di ponsel.
+   Ketuk Perbesar soal untuk membaca bagian gambar yang kecil. Geser gambar
+   untuk melihat rumus, tabel, atau pilihan jawaban.
+
+Koleksi dan latihan
+- Klik Unggah soal, pilih PDF soal serta PDF kunci dengan teks yang dapat
+  diseleksi. Gunakan soal bernomor berurutan dan kunci A sampai E. Batas
+  gabungan unggahan 35 MB, paling banyak 300 soal dan 500 halaman per PDF.
+  PDF hasil scan memerlukan OCR lebih dulu.
+- Paket JSON lama dari PAI Flashcard dapat dibuka melalui tab Paket JSON.
+- Klik Buka paket untuk memilih Flashcard atau Tryout. Pilihan yang sama
+  muncul setelah impor dan saat membuka contoh. Di mode Flashcard, posisi,
+  urutan, dan kunci terakhir tetap tersimpan seperti sebelumnya.
+- Spasi membuka kunci atau melanjutkan latihan. Tombol panah berpindah
+  kartu, F mengatur layar penuh, dan R membuka konfirmasi mulai ulang.
+- Sebuah soal dihitung dipelajari setelah kuncinya dibuka. Mengacak urutan
+  mempertahankan hitungan ini. Ulang dari awal memulai progres baru.
+- Periksa kunci untuk memperbaiki jawaban. Statistik menunjukkan jumlah
+  kunci yang sudah terisi. Salin soal menyalin gambar ke clipboard.
+- Unduh paket JSON untuk membagikan atau mengarsipkan isi dan kunci soal.
+
+Tryout dan template
+- Pilih Tryout lalu isi durasi dalam menit (1–1.440), atau centang Tanpa
+  timer. Tekan Mulai tryout untuk langsung mengerjakan.
+- Untuk membuat template, isi durasi, buka Simpan pengaturan sebagai
+  template, lalu beri nama. Contohnya, isi 180 menit dan nama Ujian PAI.
+  Pada tryout berikutnya pilih Ujian PAI dari daftar Template ujian.
+  Template berlaku untuk semua paket dalam profil ini. Tombol Perbarui
+  template menyimpan durasi baru untuk nama yang sudah ada.
+- Pilih jawaban A–E. Jawaban dapat diubah atau dikosongkan sampai dikumpulkan.
+  Tombol Sebelumnya, Berikutnya dan Pilih nomor soal membantu navigasi.
+  Status Jawaban tersimpan menandakan jawaban sudah diterima server.
+- Keluar dari halaman, mengunci ponsel, atau memulai ulang server tidak
+  menghentikan hitung mundur. Buka paket dan pilih Lanjutkan tryout.
+  Saat batas waktu terlewati, server memakai jawaban yang sudah tersimpan.
+  Hasil dapat dibuka kembali meski tab ditutup saat waktu habis.
+- Akhiri tryout dan konfirmasi untuk mengumpulkan lebih awal. Nilai akhir
+  adalah 100 dikali jumlah benar dibagi jumlah soal berkunci, dengan paling
+  banyak dua angka desimal. Jawaban kosong pada soal berkunci bernilai nol.
+  Soal tanpa kunci dikecualikan. Paket perlu setidaknya satu kunci.
+- Buka Riwayat tryout pada paket untuk melihat nilai setiap percobaan.
+  Dari hasil, pilih Review dengan flashcard. Ketuk Lihat jawaban untuk
+  membandingkan pilihanmu dengan kunci pada saat ujian dimulai.
+  Review berdiri sendiri dan progres flashcard biasa tetap tersedia.
+
+Penyimpanan
+Paket, progres, template, jawaban tryout, dan nilai disimpan di data/exam.sqlite3.
+PDF sumber tidak disalin ke arsip. Salin folder data setelah server berhenti
+untuk mencadangkan basis data. Profil lokal dikenali melalui cookie browser.
+Gunakan browser, profil, dan alamat yang sama untuk melihat koleksi sebelumnya.
+Menghapus cookie atau memakai mode privat dapat memutus akses ke riwayat.
+Belum ada akun lintas perangkat. Jendela browser yang memakai profil sama
+berbagi koleksi. Buka satu tab latihan per paket saat mengubah progres.
+Stopwatch flashcard dihitung saat tab latihan terlihat, dicatat saat berpindah atau membuka
+jawaban, dan dicadangkan berkala. Penghentian paksa dapat kehilangan detik
+terakhir. Membuka index.html langsung menyediakan sesi flashcard sementara.
+Gunakan peluncur server untuk tryout, template, dan riwayat persisten.
+
+Struktur proyek
+index.html dan frontend/ berisi antarmuka dan aset lokal.
+server.py menyediakan rute HTTP. backend/library.py menangani SQLite.
+backend/pdf_import.py mengekstrak soal dan kunci dari dokumen.
+backend/tryouts.py mengelola percobaan ujian, penilaian, dan template.
+Peluncur biasa memakai loopback. Opsi --lan memakai satu alamat IPv4 privat
+untuk akses ponsel di jaringan lokal. Untuk peluncuran publik diperlukan
+autentikasi akun, HTTPS, serta layanan hosting dan penyimpanan yang dikelola.
+
